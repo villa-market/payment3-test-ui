@@ -8,3 +8,15 @@ Gortex is the standard graph tool for code navigation in Villa repositories. It 
 4. Run `gortex-villa query stats --index .` from an approved indexed clone. Search for the redirect and payment-form actions, then confirm findings in [index.html](../../../index.html). If this checkout is not indexed, use Git and targeted file reads. Do not index personal files, credential files, captures, or payment data.
 
 The [wiki](../index.md), not the graph, is the durable repository knowledge base.
+
+## Check (required)
+
+The graph maintainer runs this check after indexing. If you only use the graph, do not start or stop the daemon.
+
+- Set a per-repository file-watch limit. Exclude generated files, build output, `node_modules/`, virtual environments such as `.venv/` and `venv/`, and caches. This static redirect harness has no app build directory. If a local test creates browser profiles, caches or generated output, keep them outside the checkout or exclude them from the watch.
+- Verify the daemon listens on a Unix socket only. On Linux, `ss -ltnp` must show no TCP listener owned by the Gortex daemon.
+- Ten minutes after indexing finishes, run `ps -o pcpu= -p "$daemon_pid"` with the daemon's PID in `daemon_pid`. Run it again one minute later. The daemon must be present and below 5% CPU on both readings.
+
+## If the CPU check fails
+
+If the daemon is stuck re-indexing, only the person who started it should stop it by its own PID. Do not stop processes by name. Find the changing output or cache, exclude it, then restart with the file-watch limit and repeat the check. If the check still fails, leave the daemon off and record the cause in the wiki's gotchas.
