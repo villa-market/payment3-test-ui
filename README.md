@@ -1,83 +1,38 @@
-# KBank Payment Test UI
+# Payment3 Test UI
 
-Test page for verifying the Villa Payment3 backend card payment flow. Demonstrates that the backend correctly handles KBank payment requests and returns proper redirects.
+A single-page developer harness for validating redirect handling and the sandbox payment form used by Villa Payment3.
 
-## Quick Start
+Start with [the onboarding guide](docs/START-HERE.md), then use the [contribution workflow](CONTRIBUTING.md).
 
-```bash
-# Serve locally (any HTTP server works)
-python3 -m http.server 8080
+## Branches: where to work
 
-# Open in browser
-open http://localhost:8080
-```
+Development trunk: `main`
 
-Or just open `index.html` directly in your browser — most features work via `file://` too.
+- Base each change on the current development trunk. Open a task branch using `docs/<slug> or work/<issue>-<slug>` and target the development trunk with your PR unless the maintainer documents an exception.
+- Branch and environment mapping: `main` is the only standalone integration branch and GitHub default. No standalone dev/prod deployment or release pipeline is recorded. The page is a local static artifact that targets a separate development API. The proposed import into [Villa Payment3](https://github.com/villa-market/villaPayment3/pull/205) is not on its default branch, so it does not change this PR base.
+- Release and deployment branches are not development bases. Verify the target branch and environment before you open a PR or deploy.
 
-## What This Tests
+## Run and verify
 
-### Test Backend Redirect (No KBank SDK)
-Click **"Test Backend Redirect"** to submit a form POST directly to the backend with an invalid token. The backend should:
-1. Accept the POST (HTTP 200, not 400/500)
-2. Return HTML with a meta redirect
-3. Redirect to your callback URL with `?status=failure&orderId=...&amount=...`
+See [local setup](CONTRIBUTING.md#prerequisites-and-first-run) and the [active plan](docs/PLAN.md).
 
-This proves the backend redirect fix is working — failures return a proper redirect instead of an error page.
+## What the page checks
 
-### Load KBank Payment Form (Full SDK)
-Click **"Load KBank Payment Form"** to load the KBank SDK and open the native payment modal. Enter test card details to complete a full payment flow.
+- **Test Backend Redirect** checks that an unsuccessful test request yields a callback redirect rather than a raw server error. This path does not load the bank SDK.
+- **Load KBank Payment Form** loads the external sandbox SDK on demand for an approved end-to-end test. The harness displays the return outcome and callback parameters. Never use real card or customer data.
 
-## Test Credentials
+The default callback goes to a third-party diagnostic service. It is not a safe destination for real data. Use an approved sandbox callback for any interactive test.
 
-| Field | Value |
-|-------|-------|
-| Card Number | `5444880117276129` (Mastercard) |
-| Expiry | Any future date (e.g., `12/25`) |
-| CVV | Any 3 digits (e.g., `123`) |
-| OTP | `123456` |
+## Tools and knowledge
 
-## Configuration
+Gortex is the standard code-graph tool for Villa navigation. Use the [Villa-only setup guide](docs/wiki/how-to/use-gortex.md), and verify graph findings against source.
 
-The test page has configurable fields:
-- **Callback URL** — Where to redirect after payment (default: `https://httpbin.org/get` which displays params as JSON)
-- **Order ID** — Test order identifier
-- **Amount (THB)** — Payment amount
-- **bypass_order** — Skip order verification (checked by default for testing)
+The [repository wiki](docs/wiki/index.md) is the knowledge base. Update it in the same PR as changes that affect it.
 
-## API Endpoint
+## Find your way
 
-```
-POST https://shop.villamarket.com/api/payment3devapi/cardpayment
-```
-
-## Payment Flow
-
-```
-[This Page] → POST /cardpayment → [Backend validates + calls KBank]
-    ↓
-[KBank 3DS/OTP] → [KBank callback to backend]
-    ↓
-[Backend] → Redirect to callback URL with ?status=success|failure&orderId=...
-```
-
-## Deploy Options
-
-**GitHub Pages:**
-This repo is public — enable GitHub Pages in Settings → Pages → Source: main branch.
-
-**Any static host:**
-It's a single HTML file with no dependencies. Drop it on S3, Netlify, Vercel, or any web server.
-
-**Local:**
-```bash
-python3 -m http.server 8080
-# or
-npx serve .
-```
-
-## Environment
-
-- **API**: Dev (`payment3devapi`)
-- **Region**: ap-southeast-1
-- **KBank SDK**: v2 (Sandbox/Test mode)
-- **Merchant ID**: 401394788145001
+- [Architecture and dependencies](docs/architecture/index.md)
+- [Project wiki and decisions](docs/wiki/index.md)
+- [Surface design reference](DESIGN.md) and [design contribution process](docs/design-workflow.md)
+- [Team and agent rules](AGENTS.md)
+- [Report a security issue privately](SECURITY.md)

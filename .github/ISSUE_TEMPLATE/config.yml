@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private reporting instructions
+    url: "https://github.com/villa-market/payment3-test-ui/blob/main/SECURITY.md"
+    about: Find the private reporting route. Never put credentials or private incident details in an issue.
